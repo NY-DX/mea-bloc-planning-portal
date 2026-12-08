@@ -1,0 +1,172 @@
+// VERSION 18: roles. GM edits own departments; ROO (Office Head) and HR (employees of DMEAJ) view only.
+// Order:
+//   1. App > Formulas            -> replace with 18a-App.Formulas.fx.txt   (adds hrAddressCode)
+//   2. Data panel > DepartmentTable and EmployeeTable > ... > Refresh (Office Head, Email must be known)
+//   3. PlanningScreen > OnVisible -> replace with 18b-PlanningScreen.OnVisible.fx.txt
+//   4. Reload the app (so psEmployees gets the new CanEdit field), then set the formulas below.
+// For testing, QA needs: Office Head filled on some departments; an EmployeeTable row in DMEAJ
+// whose Email is the tester's account.
+
+// galPsEmployees  >  OnSelect
+Set(psSelected, ThisItem);
+Set(psLocked, !ThisItem.CanEdit);
+Set(psConfirmRemove, false);
+ClearCollect(psHistory, Filter(EmployeeStatusTable, Employee.Value = Text(ThisItem.ID)));
+ClearCollect(psStatus, Filter(psHistory, PlanningSession = psSession));
+Set(psRecord, LookUp(psStatus, Year(Date) = psFY));
+// Pre-fill source: the year before, this session's record first, otherwise its most recent record
+Set(
+    psPrev,
+    With(
+        {current: LookUp(psStatus, Year(Date) = psFY - 1)},
+        If(
+            !IsBlank(current),
+            current,
+            First(Sort(Filter(psHistory, Year(Date) = psFY - 1), PlanningSession, SortOrder.Descending))
+        )
+    )
+);
+// Hint: what the previous session planned for this same year (shown in brackets, never pre-filled)
+Set(psHint, LookUp(psHistory, PlanningSession = psSession - 1 && Year(Date) = psFY));
+Set(psRegionalOverride, Blank());
+Set(psConfirmResign, false)
+
+// lblPlanUser (header, right)  >  Text
+Upper(User().FullName) & If(IsBlank(psRoles), "", "   ·   " & psRoles)
+
+// lblMainTitle  >  Text
+If(
+    CountRows(psDepts) = 0, "NO ACCESS",
+    IsBlank(psSelected), "SELECT AN EMPLOYEE",
+    Upper(psSelected.FullName)
+)
+
+// lblMainPlaceholder  >  Text
+If(
+    CountRows(psDepts) = 0,
+    "You do not have access to the planning portal. Contact HR if you think this is wrong.",
+    IsBlank(psSelected),
+    "Pick someone from the list on the left.",
+    psSelected.AddressCode & "  ·  " & psSelected.EmployeeNo &
+    Switch(psSelected.Kind, "Mobility", "  ·  Mobility (assigned to a visible department)", "Planned", "  ·  Planned hire", "") &
+    If(psSelected.CanEdit, "", "  ·  View only")
+)
+
+// lblPsRecordInfo  >  Text
+If(
+    IsBlank(psRecord),
+    "FY" & psFY & " has no saved record yet" &
+        If(IsBlank(psPrev), ".", ", so the fields are pre-filled from FY" & (psFY - 1) & "."),
+    "FY" & psFY & " saved record, last updated " & Text(psRecord.'Last Updated', "dd mmm yyyy")
+) &
+If(!IsBlank(psHint), "   ·   In brackets: the " & (psSession - 1) & " session's plan for FY" & psFY, "") &
+If(
+    psLocked,
+    If(
+        psSelected.Kind = "Mobility" && psSelected.AddressCode <> "Outside",
+        "   ·   Read-only: mobility employee managed by their home department.",
+        "   ·   View only: only this department's GM can edit."
+    ),
+    ""
+)
+
+// lblFooterStatus  >  Text
+If(
+    IsBlank(psSelected), "",
+    psLocked, If(
+        psSelected.Kind = "Mobility" && psSelected.AddressCode <> "Outside",
+        "Read-only: this mobility employee is planned by their home department.",
+        "View only: only this department's GM can edit."
+    ),
+    !IsBlank(lblPsStartFY.Text) && psFY < Value(lblPsStartFY.Text),
+        "Planned hire starts in FY" & lblPsStartFY.Text & ": choose that year or later.",
+    !IsBlank(lblPsResignFY.Text) && psFY > Value(lblPsResignFY.Text),
+        "Resigns in FY" & lblPsResignFY.Text & ": no planning after that year.",
+    !IsBlank(lblPsMissing.Text), "Missing: " & lblPsMissing.Text,
+    psConfirmResign, "Resignation deletes FY" & (psFY + 1) & " onwards for this employee. Click CONFIRM SAVE to continue.",
+    IsBlank(psRecord), "FY" & psFY & " will be created when you save.",
+    "FY" & psFY & " will be updated when you save."
+)
+
+// lblPsAddHire  >  Visible   (only GMs add planned hires)
+CountRows(psGmDepts) > 0
+
+// cmbPsHireDept  >  Items   (only the GM's own departments)
+Filter(Choices([@EmployeeTable].AddressCode), Value in psGmDepts.AddressCode)
+
+// lblPsHireCreate  >  OnSelect
+Set(psHireError, "");
+IfError(
+    Set(
+        psNewHire,
+        Patch(
+            EmployeeTable,
+            Defaults(EmployeeTable),
+            {
+                Title: Trim(txtPsHireName.Value),
+                'FirstName ': Trim(txtPsHireName.Value),
+                'LastName ': "",
+                'Employee ID': "TBH FY" & cmbPsHireYear.Selected.Value,
+                AddressCode: cmbPsHireDept.Selected,
+                PlannedHire: true,
+                PlannedSession: psSession
+            }
+        )
+    ),
+    Set(psHireError, FirstError.Message)
+);
+If(
+    IsBlank(psHireError),
+    Collect(
+        psEmployees,
+        {
+            ID: psNewHire.ID,
+            FullName: Trim(txtPsHireName.Value),
+            AddressCode: cmbPsHireDept.Selected.Value,
+            EmployeeNo: "TBH FY" & cmbPsHireYear.Selected.Value,
+            Kind: "Planned",
+            PlanSession: psSession,
+            CanEdit: true
+        }
+    );
+    Set(psSelected, LookUp(psEmployees, ID = psNewHire.ID));
+    Set(psLocked, false);
+    Set(psConfirmRemove, false);
+    Clear(psStatus);
+    Clear(psHistory);
+    Set(psHint, Blank());
+    Set(psFY, Value(cmbPsHireYear.Selected.Value));
+    Set(psRecord, Blank());
+    Set(psPrev, Blank());
+    Set(psRegionalOverride, Blank());
+    Set(psConfirmResign, false);
+    Set(psShowHire, false);
+    Notify("Planned hire created. Fill in FY" & psFY & " and press SAVE (or SAVE ALL for the later years).", NotificationType.Success),
+    Notify("Could not create the planned hire: " & psHireError, NotificationType.Error)
+)
+
+// lblPsRemoveHire  >  Visible
+!IsBlank(psSelected) && psSelected.Kind = "Planned" && psSelected.PlanSession = psSession && psSelected.CanEdit
+
+// lblBtnMenu  >  OnSelect   (OVERVIEW: large lists load per session instead of per employee)
+Clear(psAllStatus);
+If(
+    CountRows(psEmployees) > 40,
+    // Many employees (HR, large ROO): two queries, one per session
+    Collect(psAllStatus, Filter(EmployeeStatusTable, PlanningSession = psSession));
+    Collect(psAllStatus, Filter(EmployeeStatusTable, PlanningSession = psSession - 1)),
+    // Few employees (GM): one query per employee
+    ForAll(
+        psEmployees As emp,
+        With(
+            {ref: Text(emp.ID)},
+            Collect(
+                psAllStatus,
+                Filter(EmployeeStatusTable, Employee.Value = ref && (PlanningSession = psSession || PlanningSession = psSession - 1))
+            )
+        )
+    )
+);
+Set(psOvSession, psSession);
+Set(psShowOverview, true)
+

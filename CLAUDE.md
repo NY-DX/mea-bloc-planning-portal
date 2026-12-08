@@ -61,3 +61,12 @@ Repo: commit every piece; the old screens stay until PlanningScreen replaces the
   shows only that session's hires.
 - Gotcha: a column read only inside `ForAll(Filter(EmployeeTable, ...) As emp, {...})` can come
   back blank (seen with `PlannedSession`). Read such values with `LookUp(List, ID = emp.ID).Column`.
+
+## Roles (version 18)
+- GM: `DepartmentTable.GeneralManager` -> sees and EDITS those departments (`psGmDepts`).
+- ROO: `DepartmentTable.'Office Head'` -> sees those departments, view only (`psRooDepts`).
+- HR: employee of `hrAddressCode` (named formula, "DMEAJ") matched by `EmployeeTable.Email`
+  -> sees all departments, view only (`psIsHR`). Roles combine (`psDepts` = union).
+- Each `psEmployees` row has `CanEdit`; `psLocked = !psSelected.CanEdit` drives every input,
+  Save and Save All. Only GMs add/remove planned hires, only in their own departments.
+- Basic users (no role) see "NO ACCESS". This is visibility in the app, not SharePoint security.
