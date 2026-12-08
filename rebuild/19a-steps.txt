@@ -1,0 +1,19 @@
+// VERSION 19: overview with Address Code column and richer one-line cells.
+// Cell: grade + P R S flags · HR code · M - mobility region (hover shows the full text).
+// Rows sorted by address code, so departments group together. Still read-only, same row height.
+
+// 1. Delete galPsOverview (inside conPsOverview; it takes its row labels and year cells with it).
+// 2. Right-click conPsOverview > Paste code:   19b-into-conPsOverview.paste.yaml   (82 lines, one paste)
+//    It lands at the end of conPsOverview, which is where the gallery belongs (after the headings).
+// 3. Right-click conPsOvHead > Paste code:     19c-into-conPsOvHead.paste.yaml
+//    It lands after FY2031: drag lblPsOvHAddr to the FIRST place in conPsOvHead (before lblPsOvHName).
+
+// 4. lblPsOvHName  >  Width
+224
+
+// 5. lblPsOvLegend  >  Text
+If(
+    psOvSession = psSession,
+    "Grade  ·  P promotion  ·  R resignation  ·  S succession  ·  HR code  ·  M - mobility region  ·  green up to date, red outdated, grey no data  ·  hover a cell for the full text",
+    "The " & psOvSession & " session's plan (read-only)  ·  Grade  ·  P R S  ·  HR code  ·  M - mobility region"
+)

@@ -1,0 +1,82 @@
+- galPsOverview:
+    Control: Gallery@2.15.0
+    Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+    Properties:
+      AlignInContainer: =AlignInContainer.Stretch
+      BorderThickness: =0
+      FillPortions: =1
+      Items: =Sort(Filter(psEmployees, Kind <> "Planned" || PlanSession = psOvSession), AddressCode & "|" & Kind & "|" & FullName)
+      TemplateFill: =RGBA(0, 0, 0, 0)
+      TemplateSize: =44
+    Children:
+      - lblPsOvAddr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =uiMuted
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.TemplateHeight
+            Size: =10
+            Text: =ThisItem.AddressCode
+            Width: =84
+            X: =0
+            Y: =0
+      - lblPsOvName:
+          Control: Label@2.5.1
+          Properties:
+            Color: =uiInk
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.TemplateHeight
+            Size: =11
+            Text: =ThisItem.FullName & Switch(ThisItem.Kind, "Planned", "  (planned)", "Mobility", "  (mobility)", "")
+            Width: =220
+            X: =90
+            Y: =0
+      - galPsOvCells:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+          Properties:
+            BorderThickness: =0
+            Height: =Parent.TemplateHeight
+            Items: |-
+              =ForAll(psYears As y, {FY: y.FY, EmpId: ThisItem.ID})
+            TemplatePadding: =3
+            TemplateSize: =Parent.TemplateHeight - 6
+            Width: =Parent.TemplateWidth - 320
+            WrapCount: =5
+            X: =320
+            Y: =0
+          Children:
+            - lblPsOvCell:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =uiInk
+                  Fill: |-
+                    =With(
+                        {r: LookUp(psAllStatus, Employee.Id = ThisItem.EmpId && Year(Date) = ThisItem.FY && PlanningSession = psOvSession)},
+                        If(
+                            IsBlank(r), RGBA(0, 0, 0, 0.04),
+                            psOvSession <> psSession, RGBA(212, 160, 23, 0.12),
+                            DateDiff(r.'Last Updated', Today(), TimeUnit.Months) > psOutdatedMonths, RGBA(220, 70, 60, 0.16),
+                            RGBA(90, 190, 110, 0.16)
+                        )
+                    )
+                  FontWeight: =FontWeight.Semibold
+                  Height: =Parent.TemplateHeight
+                  Size: =9
+                  Text: |-
+                    =With(
+                        {r: LookUp(psAllStatus, Employee.Id = ThisItem.EmpId && Year(Date) = ThisItem.FY && PlanningSession = psOvSession)},
+                        If(
+                            IsBlank(r), "—",
+                            Substitute(r.RegionalGrade.Value, "(MEA) ", "") &
+                            If(r.Promotion, " P", "") & If(r.Resignation, " R", "") & If(r.Succession, " S", "") &
+                            " · " & r.Division.Value &
+                            If(r.Mobility, " · M - " & r.MobilityRegion.Value, "")
+                        )
+                    )
+                  Tooltip: =Self.Text
+                  Width: =Parent.TemplateWidth
+                  Wrap: =false
+                  X: =0
+                  Y: =0

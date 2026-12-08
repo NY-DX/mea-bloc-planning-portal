@@ -1,0 +1,10 @@
+- lblPsOvHAddr:
+    Control: Label@2.5.1
+    Properties:
+      Color: =uiGold
+      FillPortions: =0
+      FontWeight: =FontWeight.Bold
+      Height: =28
+      Size: =10
+      Text: ="ADDRESS"
+      Width: =84
