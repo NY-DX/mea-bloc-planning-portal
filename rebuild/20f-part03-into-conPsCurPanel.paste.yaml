@@ -1,0 +1,82 @@
+- lblPsCurTitle:
+    Control: Label@2.5.1
+    Properties:
+      AlignInContainer: =AlignInContainer.Stretch
+      Color: =uiGold
+      FillPortions: =0
+      FontWeight: =FontWeight.Bold
+      Height: =30
+      Size: =16
+      Text: ="CURRENT POSITION"
+- lblPsCurWho:
+    Control: Label@2.5.1
+    Properties:
+      AlignInContainer: =AlignInContainer.Stretch
+      Color: =uiMuted
+      FillPortions: =0
+      Height: =22
+      Size: =10
+      Text: =psSelected.FullName & "  ·  " & psSelected.EmployeeNo & "  ·  read-only, from EmployeeCurrentTable"
+- galPsCurFields:
+    Control: Gallery@2.15.0
+    Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+    Properties:
+      AlignInContainer: =AlignInContainer.Stretch
+      BorderThickness: =0
+      FillPortions: =1
+      Items: |-
+        =Table(
+            {Field: "Biz / Corp", Val: Coalesce(psCurrent.EmploymentType.Value, "—")},
+            {Field: "HR Code", Val: Coalesce(psCurrent.Division.Value, "—")},
+            {Field: "Address Code", Val: Coalesce(psCurrent.AddressCode.Value, "—")},
+            {Field: "Regional Grade", Val: Coalesce(psCurrent.RegionalGrade.Value, "—")},
+            {Field: "Global Grade", Val: Coalesce(psCurrent.GlobalGrade.Value, "—")},
+            {Field: "Promotion", Val: Coalesce(If(psCurrent.Promotion, "Yes", "No"), "—")},
+            {Field: "HQ Employment", Val: Coalesce(If(psCurrent.HQEmployment, "Yes", "No"), "—")},
+            {Field: "Resignation", Val: Coalesce(If(psCurrent.Resignation, "Yes", "No"), "—")},
+            {Field: "Succession", Val: Coalesce(If(psCurrent.Succession, "Yes", "No"), "—")},
+            {Field: "On Mobility", Val: Coalesce(If(psCurrent.Mobility, "Yes", "No"), "—")},
+            {Field: "Mobility Region", Val: Coalesce(psCurrent.MobilityRegion.Value, "—")},
+            {Field: "Mobility Address Code", Val: Coalesce(psCurrent.MobilityAC.Value, "—")},
+            {Field: "Remark", Val: Coalesce(psCurrent.Remark, "—")},
+            {Field: "Last Updated", Val: Coalesce(Text(psCurrent.'Last Updated', "dd mmm yyyy"), "—")}
+        )
+      TemplateSize: =30
+    Children:
+      - lblPsCurField:
+          Control: Label@2.5.1
+          Properties:
+            Color: =uiMuted
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =9
+            Text: =Upper(ThisItem.Field)
+            Width: =200
+            X: =0
+            Y: =1
+      - lblPsCurVal:
+          Control: Label@2.5.1
+          Properties:
+            Color: =uiInk
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =11
+            Text: =ThisItem.Val
+            Width: =Parent.TemplateWidth - 210
+            X: =210
+            Y: =1
+- lblPsCurClose:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Center
+      AlignInContainer: =AlignInContainer.End
+      BorderColor: =uiGold
+      BorderThickness: =1
+      Color: =uiGold
+      FillPortions: =0
+      FontWeight: =FontWeight.Bold
+      Height: =40
+      OnSelect: =Set(psShowCurrent, false)
+      Size: =11
+      Text: ="CLOSE"
+      Width: =150

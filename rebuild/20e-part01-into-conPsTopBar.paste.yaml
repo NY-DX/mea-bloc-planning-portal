@@ -1,0 +1,15 @@
+- lblPsCurrentBtn:
+    Control: Label@2.5.1
+    Properties:
+      Align: =Align.Center
+      BorderColor: =uiGold
+      BorderThickness: =1
+      Color: =uiGold
+      FillPortions: =0
+      FontWeight: =FontWeight.Bold
+      Height: =36
+      OnSelect: =Set(psShowCurrent, true)
+      Size: =9
+      Text: ="CURRENT POSITION"
+      Visible: =!IsBlank(psCurrent)
+      Width: =160

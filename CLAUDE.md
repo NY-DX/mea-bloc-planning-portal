@@ -49,9 +49,10 @@ Repo: commit every piece; the old screens stay until PlanningScreen replaces the
 - `EmployeeStatusTable.PlanningSession` (Number) = the fiscal year in which a record was planned
   (`psSession` = current fiscal base year; switches on 1 April). The screen reads, saves, copies
   and deletes only current-session rows (`psStatus`); `psHistory` holds all of an employee's rows.
-- Pre-fill has ONE source: the year before (this session's record, else that year's most recent).
-  The previous session's plan for the same year (`psHint`) is shown only in caption brackets,
-  never pre-filled, so the two can never conflict.
+- Pre-fill has ONE source per year and never uses another session: the first planning year
+  pre-fills ALL fields from the current position (`EmployeeCurrentTable`, `psPreCur`); later
+  years pre-fill from the year before in this session only (`psPrev`). The previous session's
+  plan for the same year (`psHint`) is shown only in caption brackets, never pre-filled.
 - **Never change earlier sessions' data** (business rule: last year's plans must stay as they were).
   Everything that edits or deletes must work on `psStatus` (current session) only, never on
   `psHistory` or `psAllStatus` (which hold other sessions too).
@@ -70,3 +71,11 @@ Repo: commit every piece; the old screens stay until PlanningScreen replaces the
 - Each `psEmployees` row has `CanEdit`; `psLocked = !psSelected.CanEdit` drives every input,
   Save and Save All. Only GMs add/remove planned hires, only in their own departments.
 - Basic users (no role) see "NO ACCESS". This is visibility in the app, not SharePoint security.
+
+## Current position (version 20)
+- `EmployeeCurrentTable`: one row per employee, same columns as EmployeeStatusTable minus
+  PlanningSession, plus text column `Employee ID` (matched to `EmployeeTable.'Employee ID'`,
+  delegated). HR maintain it from Excel. Loaded into `psCurrent` when an employee is selected.
+- CURRENT POSITION button opens a read-only pop-up (`conPsCurOverlay`) with every field.
+- The Promotion toggle's OnCheck/OnUncheck compare against the same default as `Checked`
+  (`Coalesce(psRecord.Promotion, psPreCur.Promotion, false)`), so a pre-filled Yes never steps the grade.
