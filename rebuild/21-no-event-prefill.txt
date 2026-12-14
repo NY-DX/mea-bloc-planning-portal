@@ -1,0 +1,32 @@
+// VERSION 21: Promotion, Resignation and Succession are NOT pre-filled from the current position
+// (they start as No unless this year's record says otherwise). Everything else stays as in version 20.
+
+// tglPsPromotion  >  Checked
+Coalesce(psRecord.Promotion, false)
+
+// tglPsResignation  >  Checked
+Coalesce(psRecord.Resignation, false)
+
+// tglPsSuccession  >  Checked
+Coalesce(psRecord.Succession, false)
+
+// tglPsPromotion  >  OnCheck   (must compare with the same value as Checked)
+If(
+    Self.Checked <> Coalesce(psRecord.Promotion, false),
+    Set(psRegionalOverride, With(
+        {pos: LookUp(ForAll(Sequence(CountRows(gradeLadder)) As s, {N: s.Value, G: Index(gradeLadder, s.Value).Value}), G = cmbPsRegional.Selected.Value).N},
+        If(IsBlank(pos), Blank(), Index(gradeLadder, Min(pos + 1, CountRows(gradeLadder))).Value)
+    )),
+    Set(psRegionalOverride, Blank())
+)
+
+// tglPsPromotion  >  OnUncheck
+If(
+    Self.Checked <> Coalesce(psRecord.Promotion, false),
+    Set(psRegionalOverride, With(
+        {pos: LookUp(ForAll(Sequence(CountRows(gradeLadder)) As s, {N: s.Value, G: Index(gradeLadder, s.Value).Value}), G = cmbPsRegional.Selected.Value).N},
+        If(IsBlank(pos), Blank(), Index(gradeLadder, Max(pos - 1, 1)).Value)
+    )),
+    Set(psRegionalOverride, Blank())
+)
+

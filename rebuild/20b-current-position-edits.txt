@@ -21,7 +21,7 @@ Set(
     If(
         IsBlank(ThisItem.EmployeeNo) || ThisItem.Kind = "Planned",
         Blank(),
-        LookUp(EmployeeCurrentTable, 'Employee ID' = ThisItem.EmployeeNo)
+        LookUp(EmployeeCurrentTable, Title = ThisItem.EmployeeNo)
     )
 );
 Set(psRecord, LookUp(psStatus, Year(Date) = psFY));

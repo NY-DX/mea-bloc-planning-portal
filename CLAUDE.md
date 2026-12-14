@@ -50,7 +50,8 @@ Repo: commit every piece; the old screens stay until PlanningScreen replaces the
   (`psSession` = current fiscal base year; switches on 1 April). The screen reads, saves, copies
   and deletes only current-session rows (`psStatus`); `psHistory` holds all of an employee's rows.
 - Pre-fill has ONE source per year and never uses another session: the first planning year
-  pre-fills ALL fields from the current position (`EmployeeCurrentTable`, `psPreCur`); later
+  pre-fills from the current position (`EmployeeCurrentTable`, `psPreCur`) except Promotion,
+  Resignation and Succession, which are never pre-filled (only this year's record); later
   years pre-fill from the year before in this session only (`psPrev`). The previous session's
   plan for the same year (`psHint`) is shown only in caption brackets, never pre-filled.
 - **Never change earlier sessions' data** (business rule: last year's plans must stay as they were).
@@ -74,8 +75,8 @@ Repo: commit every piece; the old screens stay until PlanningScreen replaces the
 
 ## Current position (version 20)
 - `EmployeeCurrentTable`: one row per employee, same columns as EmployeeStatusTable minus
-  PlanningSession, plus text column `Employee ID` (matched to `EmployeeTable.'Employee ID'`,
-  delegated). HR maintain it from Excel. Loaded into `psCurrent` when an employee is selected.
+  PlanningSession; its Title column is renamed "Employee ID" and formulas use `Title`
+  (matched to `EmployeeTable.'Employee ID'`, delegated). HR maintain it from Excel. Loaded into `psCurrent` when an employee is selected.
 - CURRENT POSITION button opens a read-only pop-up (`conPsCurOverlay`) with every field.
-- The Promotion toggle's OnCheck/OnUncheck compare against the same default as `Checked`
-  (`Coalesce(psRecord.Promotion, psPreCur.Promotion, false)`), so a pre-filled Yes never steps the grade.
+- The Promotion toggle's OnCheck/OnUncheck must compare against the same default as `Checked`
+  (`Coalesce(psRecord.Promotion, false)`), so loading a record never steps the grade.

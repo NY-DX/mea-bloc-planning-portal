@@ -136,7 +136,7 @@ Set(
     If(
         IsBlank(psSelected.EmployeeNo) || psSelected.Kind = "Planned",
         Blank(),
-        LookUp(EmployeeCurrentTable, 'Employee ID' = psSelected.EmployeeNo)
+        LookUp(EmployeeCurrentTable, Title = psSelected.EmployeeNo)
     )
 );
 Set(psRecord, LookUp(psStatus, Year(Date) = psFY));
