@@ -1,0 +1,12 @@
+// Fix: the Regional Grade dropdown listed only the current grade.
+// Its Items had received the DefaultSelectedItems formula (version 20), and its
+// DefaultSelectedItems still had the older formula without the current-position pre-fill.
+
+// cmbPsRegional  >  Items
+Choices([@EmployeeStatusTable].RegionalGrade)
+
+// cmbPsRegional  >  DefaultSelectedItems
+Filter(
+    Choices([@EmployeeStatusTable].RegionalGrade),
+    Value = Coalesce(psRegionalOverride, psRecord.RegionalGrade.Value, psPrev.RegionalGrade.Value, psPreCur.RegionalGrade.Value)
+)
